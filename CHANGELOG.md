@@ -12,6 +12,9 @@ earlier history isn't backfilled entry-by-entry here; see `git log` for that.
 
 ## [Unreleased]
 
+### Fixed
+- `web/` 0.5.2 — Luftkvalitet no longer passes off a stopped air-quality sensor's last reading as live. `combined_realtime` keeps serving the `air_quality` station's last row indefinitely, so when the AirLink lost its IP in a VLAN move the widget showed CAQI 3 for seven weeks. The widget and its sheet now hide the current values and say "Ingen aktuelle data" when `air_quality_recorded_at` is more than 30 minutes old (`web/src/lib/weather/airQuality.ts`)
+
 ### Added
 - `web/` 0.5.1 — volumetric, Apple Weather-style animated clouds behind the page (WebGL shader: billowing clouds that slowly change shape, cover from the condition and the forecast's cloud cover, colours per time of day, drift with the station's live wind, stars through the gaps at night, lightning lights the clouds). Falls back to the 2D clouds without WebGL; pauses in background tabs; static with reduced motion. On phones Luftkvalitet now follows the radar and Vind follows the 10-day forecast (new `phoneAfter` registry field)
 - `web/` 0.5.0 — radar nowcast: the radar worker (0.2.0) tracks the rain's motion between the two newest frames (FFT cross-correlation with a fixed-echo mask, ported from the pydmi spike), estimates when rain reaches the station (up to 2 h), the nearest rain and its direction, and extrapolates the newest frame to 6 forecast frames for the next hour. Nedbør and radar widgets show e.g. "Regn ventes om ca. 25 min."; the radar popup plays the last 2 h followed by the next hour (marked as forecast). State between runs in `/var/lib/weather-web/radar-state/`

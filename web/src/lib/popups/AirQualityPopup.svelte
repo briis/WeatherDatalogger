@@ -7,18 +7,18 @@
   import type { HistoryRow } from '$lib/api/types';
   import Chart, { type ChartSeries } from '$lib/components/Chart.svelte';
   import { CAQI_GRADIENT, clamp } from '$lib/colors';
-  import { clock, num } from '$lib/format';
+  import { ago, clock, num } from '$lib/format';
   import { caqiLevel } from '$lib/i18n/da';
   import { cachedLoad, live } from '$lib/stores/weather.svelte';
+  import { airQualityNow } from '$lib/weather/airQuality';
   import { scene } from '$lib/weather/scene.svelte';
   import type { WidgetDef } from '$lib/widgets/registry';
 
   let { def: _def }: { def: WidgetDef } = $props();
 
   const c = $derived(live.current);
-  const caqi = $derived(
-    c?.caqi_pm2p5 != null || c?.caqi_pm10 != null ? Math.max(c?.caqi_pm2p5 ?? 0, c?.caqi_pm10 ?? 0) : null,
-  );
+  const aq = $derived(airQualityNow(c, scene.now));
+  const caqi = $derived(aq.caqi);
 
   const BANDS = [
     { max: 25, name: 'Meget god', color: '#79bc6a', advice: 'Ingen risiko. Godt vejr til at lufte ud og være udenfor.' },
@@ -72,6 +72,15 @@
   />
 </div>
 
+{#if aq.stale}
+  <section class="p-box">
+    <h3>Ingen aktuelle data</h3>
+    <p>
+      Luftkvalitetsmåleren har ikke rapporteret siden {ago(aq.observed, scene.now)}. Grafen viser de
+      målinger, der er, men de aktuelle værdier er skjult, til måleren svarer igen.
+    </p>
+  </section>
+{:else}
 <dl class="w-rows p-box rows">
   <div><dt>PM2,5 (fine partikler)</dt><dd>{num(c?.pm_2p5_ugm3, 1)} µg/m³</dd></div>
   <div><dt>PM10 (grove partikler)</dt><dd>{num(c?.pm_10_ugm3, 1)} µg/m³</dd></div>
@@ -79,6 +88,7 @@
   {#if c?.pm_2p5_24h_ugm3 != null}<div><dt>PM2,5 gennemsnit 24 t.</dt><dd>{num(c.pm_2p5_24h_ugm3, 1)} µg/m³</dd></div>{/if}
   {#if c?.aqi_pm2p5 != null}<div><dt>US AQI (PM2,5)</dt><dd>{num(c.aqi_pm2p5, 0)}</dd></div>{/if}
 </dl>
+{/if}
 
 {#if band}
   <section class="p-box">

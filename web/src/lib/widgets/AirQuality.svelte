@@ -6,18 +6,18 @@
 <script lang="ts">
   import { api } from '$lib/api/client';
   import { CAQI_GRADIENT, clamp } from '$lib/colors';
-  import { localDay, num } from '$lib/format';
+  import { ago, localDay, num } from '$lib/format';
   import { caqiLevel } from '$lib/i18n/da';
   import { cachedLoad, live } from '$lib/stores/weather.svelte';
+  import { airQualityNow } from '$lib/weather/airQuality';
   import { scene } from '$lib/weather/scene.svelte';
   import type { WidgetDef } from './registry';
 
   let { def: _def }: { def: WidgetDef } = $props();
 
   const c = $derived(live.current);
-  const caqi = $derived(c?.caqi_pm2p5 != null || c?.caqi_pm10 != null
-    ? Math.max(c?.caqi_pm2p5 ?? 0, c?.caqi_pm10 ?? 0)
-    : null);
+  const aq = $derived(airQualityNow(c, scene.now));
+  const caqi = $derived(aq.caqi);
 
   let yesterday = $state<number | null>(null);
   $effect(() => {
@@ -30,6 +30,7 @@
   });
 
   const compare = $derived.by(() => {
+    if (aq.stale) return `Ingen aktuelle data. Sidste måling ${ago(aq.observed, scene.now)}.`;
     if (caqi == null) return 'Ingen data fra luftkvalitetsmåleren.';
     if (yesterday == null) return `PM2,5 ${num(c?.pm_2p5_ugm3, 1)} · PM10 ${num(c?.pm_10_ugm3, 1)} µg/m³`;
     const d = caqi - yesterday;
