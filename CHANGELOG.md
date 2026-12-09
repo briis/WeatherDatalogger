@@ -12,6 +12,9 @@ earlier history isn't backfilled entry-by-entry here; see `git log` for that.
 
 ## [Unreleased]
 
+### Changed
+- `web/` 0.5.3 — Nedbør always shows the station's current rain rate under today's total ("I dag · nu 1,2 mm/t"), and while it rains the footer names the intensity (let / moderat / kraftig regn) instead of repeating the number
+
 ### Fixed
 - `web/` 0.5.2 — Luftkvalitet no longer passes off a stopped air-quality sensor's last reading as live. `combined_realtime` keeps serving the `air_quality` station's last row indefinitely, so when the AirLink lost its IP in a VLAN move the widget showed CAQI 3 for seven weeks. The widget and its sheet now hide the current values and say "Ingen aktuelle data" when `air_quality_recorded_at` is more than 30 minutes old (`web/src/lib/weather/airQuality.ts`)
 

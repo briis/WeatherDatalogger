@@ -55,12 +55,14 @@
           (d) =>
             localDay(forecastDay(d.forecast_time)) > todayKey && (d.precipitation_mm ?? 0) >= 0.5,
         );
+        // Intensity bands (mm/t): the usual light < 2.5 ≤ moderate < 10 ≤ heavy
+        const intensity = rate >= 10 ? 'Kraftig regn' : rate >= 2.5 ? 'Moderat regn' : 'Let regn';
         return {
           big: mm(today ?? 0),
-          sub: 'I dag',
+          sub: `I dag · nu ${c?.rain_rate_mmh == null ? '–' : num(rate, 1)} mm/t`,
           foot:
             rate >= 0.2
-              ? `Regner nu: ${num(rate, 1)} mm/t.`
+              ? `${intensity} lige nu.`
               : radar.outlook && !radar.outlook.startsWith('Nærmeste')
                 ? radar.outlook
                 : next
