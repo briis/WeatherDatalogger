@@ -23,7 +23,8 @@
   const c = $derived(live.current);
   const f = $derived(forecast.current);
 
-  const view = $derived.by((): { big: string; sub?: string; foot: string; bar?: number } => {
+  const view = $derived.by(
+    (): { big: string; sub?: string; note?: string; foot: string; bar?: number } => {
     switch (def.id) {
       case 'feelslike': {
         const fl = c?.feels_like_c ?? f?.feels_like_c ?? null;
@@ -59,7 +60,8 @@
         const intensity = rate >= 10 ? 'Kraftig regn' : rate >= 2.5 ? 'Moderat regn' : 'Let regn';
         return {
           big: mm(today ?? 0),
-          sub: `I dag · nu ${c?.rain_rate_mmh == null ? '–' : num(rate, 1)} mm/t`,
+          sub: 'I dag',
+          note: `Nu ${c?.rain_rate_mmh == null ? '–' : num(rate, 1)} mm/t`,
           foot:
             rate >= 0.2
               ? `${intensity} lige nu.`
@@ -113,14 +115,23 @@
       default:
         return { big: '–', foot: '' };
     }
-  });
+  },
+  );
 </script>
 
 <div class="w-big">{view.big}</div>
 {#if view.sub}<div class="w-sub">{view.sub}</div>{/if}
+{#if view.note}<div class="w-muted note">{view.note}</div>{/if}
 {#if view.bar != null}
   <div class="w-track" style:background="linear-gradient(to right, #5e5ce6, #ffd60a 60%, #ff9f0a)">
     <i style:left="{view.bar * 100}%"></i>
   </div>
 {/if}
 <div class="w-foot">{view.foot}</div>
+
+<style>
+  .note {
+    font-size: 14px;
+    margin-top: 2px;
+  }
+</style>
