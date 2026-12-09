@@ -13,6 +13,7 @@ earlier history isn't backfilled entry-by-entry here; see `git log` for that.
 ## [Unreleased]
 
 ### Changed
+- `web/` 0.5.4 — Nedbør: the current rain rate moved to its own smaller, muted line under "I dag" ("Nu 1,2 mm/t")
 - `web/` 0.5.3 — Nedbør always shows the station's current rain rate under today's total ("I dag · nu 1,2 mm/t"), and while it rains the footer names the intensity (let / moderat / kraftig regn) instead of repeating the number
 
 ### Fixed
